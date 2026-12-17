@@ -8,7 +8,7 @@
     {
       "name": "perf-summary",
       "source": "./",
-      "description": "GitHub 성과 보고서와 PerformanceSummary 기반 이력서 구성·내용 추천 및 Markdown·HTML 샘플을 제공합니다."
+      "description": "GitHub 성과 보고서, PerformanceSummary 기반 이력서 샘플, 자기소개서 문항별 소재 추천과 초안 작성을 제공합니다."
     }
   ]
 }

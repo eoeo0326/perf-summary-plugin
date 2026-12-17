@@ -1,7 +1,7 @@
 {
   "name": "perf-summary",
   "version": "1.3.0",
-  "description": "GitHub 성과 보고서와 PerformanceSummary 기반 이력서 구성·내용 추천 및 Markdown·HTML 샘플을 제공합니다.",
+  "description": "GitHub 성과 보고서, PerformanceSummary 기반 이력서 샘플, 자기소개서 문항별 소재 추천과 초안 작성을 제공합니다.",
   "author": {
     "name": "eoeo0326-deepmedi",
     "url": "https://github.com/eoeo0326-deepmedi"
@@ -20,8 +20,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "perf-summary",
-    "shortDescription": "GitHub 성과 정리와 이력서 작성",
-    "longDescription": "perf-summary로 PR 활동과 성과를 정리하고, resume-builder로 전체 성과 자료를 검토해 이력서 구성·내용과 생성 일시가 표시된 Markdown·HTML 샘플을 작성합니다.",
+    "shortDescription": "GitHub 성과 정리와 이력서·자기소개서 작성",
+    "longDescription": "perf-summary로 PR 활동과 성과를 정리하고, resume-builder로 이력서 Markdown·HTML 샘플을 작성합니다. essay-writer는 공고와 개인 자료를 바탕으로 문항별 소재와 자기소개서 초안을 제안합니다.",
     "developerName": "eoeo0326-deepmedi",
     "category": "Developer Tools",
     "capabilities": [
@@ -33,7 +33,8 @@
       "$perf-summary --year 2025",
       "$perf-summary --month 2026-05",
       "$perf-summary --since 2025-03 --until 2025-06",
-      "$resume-builder PerformanceSummary 전체로 이력서 만들어줘."
+      "$resume-builder PerformanceSummary 전체로 이력서 만들어줘.",
+      "$essay-writer 이 공고에 맞춰 문항별 소재와 자기소개서 초안을 작성해줘."
     ],
     "brandColor": "#2563EB",
     "screenshots": []

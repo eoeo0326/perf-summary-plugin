@@ -1,8 +1,8 @@
 # 이력서 작성 공통 원칙
 
-이 문서는 성과 보고서의 이력서 추천·연간 핵심 성취와 실제 이력서의 내용 선정·작성에 적용하는 정본이다. PR 목록의 집계·상태·출처 기록은 별도의 보고서 지침을 따른다.
+이 문서는 성과 보고서의 이력서 추천·연간 핵심 성취와 이력서·자기소개서의 사례 선정과 서술에 적용하는 정본이다. PR 목록의 집계·상태·출처 기록은 별도의 보고서 지침을 따른다.
 
-배포본의 `references/resume-writing-principles.md`와 `resources/resume-writing-principles.md`는 `npm run build:skill`로 생성한다. 사본을 직접 편집하지 않는다. 두 스킬을 같은 버전으로 업데이트하면 동일 원칙을 사용한다.
+배포본의 `references/resume-writing-principles.md`와 `resources/resume-writing-principles.md`는 `npm run build:skill`로 생성한다. 원칙을 바꿀 때는 이 정본을 수정하고 사본을 다시 생성한다.
 
 ## 원칙
 

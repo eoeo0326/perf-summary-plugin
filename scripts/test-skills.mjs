@@ -10,7 +10,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const temp = await realpath(await mkdtemp(path.join(os.tmpdir(), 'perf-skills-')));
 const source = path.join(root, 'skills/perf-summary');
 const resumeSource = path.join(root, 'skills/resume-builder');
+const essaySource = path.join(root, 'skills/essay-writer');
 const principles = await readFile(path.join(root, 'docs/resume-writing-principles.md'), 'utf8');
+const license = await readFile(path.join(root, 'LICENSE'), 'utf8');
 const expectedGuidelines = (await readFile(path.join(source, 'references/report-guidelines.md'), 'utf8')).trimEnd() + '\n\n' + principles;
 const npmCli = process.env.npm_execpath;
 assert.ok(npmCli, 'Run through npm run test:skills');
@@ -28,7 +30,7 @@ try {
   for (const copy of [false, true]) {
     const project = path.join(temp, copy ? '복사 설치' : '링크 설치');
     await mkdir(path.join(project, '.claude'), { recursive: true });
-    for (const name of ['perf-summary', 'resume-builder']) {
+    for (const name of ['perf-summary', 'resume-builder', 'essay-writer']) {
       const install = node([npmCli, 'exec', '--offline', '--prefix', root, '--', 'skills', 'add', root,
         '--skill', name, '-a', 'claude-code', '-a', 'codex', '-y', ...(copy ? ['--copy'] : [])], project);
       assert.ok(!/Failed to install/.test(install), install);
@@ -50,6 +52,12 @@ try {
       assert.equal(await readFile(path.join(installedResume, 'SKILL.md'), 'utf8'), await readFile(path.join(resumeSource, 'SKILL.md'), 'utf8'));
       for (const resource of ['references/output-guide.md', 'agents/openai.yaml', 'scripts/render-resume.mjs', 'LICENSE', 'THIRD_PARTY_NOTICES.txt']) {
         assert.ok((await lstat(path.join(installedResume, resource))).isFile(), resource);
+      }
+      const installedEssay = path.join(project, agent, 'skills/essay-writer');
+      assert.equal(await readFile(path.join(installedEssay, 'SKILL.md'), 'utf8'), await readFile(path.join(essaySource, 'SKILL.md'), 'utf8'));
+      assert.equal(await readFile(path.join(installedEssay, 'LICENSE'), 'utf8'), license);
+      for (const resource of ['references/local-profile.md', 'references/writing-guide.md', 'agents/openai.yaml', 'scripts/essay-tools.mjs']) {
+        assert.ok((await lstat(path.join(installedEssay, resource))).isFile(), resource);
       }
     }
 
@@ -76,6 +84,43 @@ try {
     await assert.rejects(lstat(disabled), { code: 'ENOENT' });
     await rm(resumeInput);
     await rm(resumeOutput);
+
+    const essayStandalone = path.join(temp, copy ? 'essay standalone copy' : 'essay standalone link');
+    await cp(path.join(project, '.agents/skills/essay-writer'), essayStandalone, { recursive: true, dereference: true });
+    const essayTools = path.join(essayStandalone, 'scripts/essay-tools.mjs');
+    const profilePath = path.join(temp, copy ? 'essay-profile-copy' : 'essay-profile-link', 'profile.json');
+    const essayEnv = { ESSAY_WRITER_PROFILE: profilePath };
+    const essay = (command, input, cwd = working) => JSON.parse(node(
+      [essayTools, command, ...(input === undefined ? [] : ['--input', '-'])],
+      cwd, essayEnv, input === undefined ? undefined : JSON.stringify(input),
+    ));
+    assert.deepEqual(essay('status'), { registered: false, profilePath });
+    await assert.rejects(lstat(profilePath), { code: 'ENOENT' });
+    const initial = '서비스가 하는 일을 한 문장으로 설명한다.';
+    const saved = '발견한 문제와 대응을 이어 쓴다.';
+    assert.deepEqual(essay('register', {
+      resumes: ['가상 이력서.md'], evidence: ['가상 성과 기록'], preferences: [initial],
+    }), { added: [initial] });
+    assert.deepEqual(essay('status'), { registered: true, profilePath });
+    assert.deepEqual(essay('save-feedback', {
+      preferences: [initial.replace(' ', '  '), saved, saved],
+    }), { added: [saved] });
+    assert.deepEqual(essay('save-feedback', { preferences: [saved] }), { added: [] });
+    assert.deepEqual(essay('read', undefined, project).profile, {
+      resumes: [path.join(working, '가상 이력서.md')],
+      evidence: [path.join(working, '가상 성과 기록')],
+      preferences: [initial, saved],
+    });
+    const essayText = '가 나\r\n🙂';
+    for (const [newlines, characters, utf16CodeUnits, utf8Bytes] of [
+      ['preserve', 6, 7, 13],
+      ['lf', 5, 6, 12],
+    ]) {
+      assert.deepEqual(JSON.parse(node([
+        essayTools, 'count', '--input', '-', '--newlines', newlines,
+      ], working, essayEnv, essayText)), { characters, utf16CodeUnits, utf8Bytes, newlines });
+    }
+
     const script = path.join(standalone, 'scripts/perf-summary.mjs');
     const runtime = path.join(temp, copy ? 'runtime-copy' : 'runtime-link');
     const env = { PERF_SUMMARY_RUNTIME_DIR: runtime };
@@ -127,7 +172,7 @@ try {
     process.platform === 'win32' ? 'junction' : 'dir');
   node(['scripts/build-skill.mjs', '--check'], checkout);
   console.log('Generated bundles and shared principles verified after a core.autocrlf=true checkout.');
-  console.log('Both skills installed independently for Claude Code and Codex (symlink and copy); shared principles and standalone HTML/--no-html verified.');
+  console.log('All three skills installed for Claude Code and Codex (symlink and copy); shared principles, standalone resume output and essay profiles verified.');
   console.log('Standalone bundle, three report modes, filters, previews, IPC collection and report writes verified without MCP or repository dependencies.');
 } finally {
   for (const { script, working, env } of workers) {

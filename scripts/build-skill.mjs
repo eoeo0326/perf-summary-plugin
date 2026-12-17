@@ -26,21 +26,24 @@ for (const [name, license] of [['luxon', 'LICENSE.md'], ['zod', 'LICENSE']]) {
   notices.push(name + '@' + dependency.version + '\n\n' +
     await readFile(path.join(root, 'node_modules', name, license), 'utf8'));
 }
+const license = await readFile(path.join(root, 'LICENSE'), 'utf8');
 const files = new Map([
   ['skills/perf-summary/scripts/perf-summary.mjs', result.outputFiles[0].text],
   ['skills/perf-summary/THIRD_PARTY_NOTICES.txt', notices.join('\n\n---\n\n')],
-  ['skills/perf-summary/LICENSE', await readFile(path.join(root, 'LICENSE'), 'utf8')],
+  ['skills/perf-summary/LICENSE', license],
+  ['skills/essay-writer/LICENSE', license],
   ['resources/report-guidelines.md', await readFile(path.join(root, 'skills/perf-summary/references/report-guidelines.md'), 'utf8')],
 ]);
 const principles = await readFile(path.join(root, 'docs/resume-writing-principles.md'), 'utf8');
 for (const destination of [
   'skills/perf-summary/references/resume-writing-principles.md',
   'skills/resume-builder/references/resume-writing-principles.md',
+  'skills/essay-writer/references/resume-writing-principles.md',
   'resources/resume-writing-principles.md',
 ]) files.set(destination, principles);
 const marked = JSON.parse(await readFile(path.join(root, 'node_modules/marked/package.json'), 'utf8'));
 files.set('skills/resume-builder/scripts/render-resume.mjs', resume.outputFiles[0].text);
-files.set('skills/resume-builder/LICENSE', await readFile(path.join(root, 'LICENSE'), 'utf8'));
+files.set('skills/resume-builder/LICENSE', license);
 files.set('skills/resume-builder/THIRD_PARTY_NOTICES.txt',
   'marked@' + marked.version + '\n\n' + await readFile(path.join(root, 'node_modules/marked/LICENSE'), 'utf8'));
 for (const [name, content] of files) {
